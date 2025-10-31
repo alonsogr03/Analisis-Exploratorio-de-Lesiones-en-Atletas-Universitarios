@@ -1,0 +1,175 @@
+---
+title: "Análisis Exploratorio de Lesiones en Atletas Universitarios"
+author: "Alonso González Romero"
+course: "Análisis de Datos Deportivos"
+date: today
+lang: es
+format:
+  html:
+    theme: cosmo
+    css: /Documentos/styles.css
+    toc: true
+    toc_float: true
+    code-fold: true
+    number-sections: true
+    mainfont: "Arial"
+    self-contained: true
+---
+
+<div class="header-container">
+  <img src="Documentos/logourjc.png" alt="Logo URJC" class="logo"/>
+  <img src="Documentos/musa.png" alt="Logo MUSA" class="logo"/>
+</div>
+
+# Importación de librerías y dataset{.unnumbered}
+
+Importamos las librerías necesarias: 
+
+```{r, warning:false, message:false}
+library(readr)
+library(dplyr)
+library(knitr)
+```
+
+Comenzamos importando el datset: 
+
+```{r}
+atletasUniversitarios <- read.csv("collegiate_athlete_injury_dataset.csv")
+```
+
+
+# Ejercicio. Análisis Exploratorio
+
+## Ejercicio. Panorama general y estructura
+
+### ¿Cuántas observaciones y variables tiene el dataset?{.unnumbered}
+
+
+```{r}
+dim(atletasUniversitarios)
+```
+
+Observamos que nuestro conjunto de datos contiene **200 observaciones** y **17 variables**. 
+
+### ¿Qué tipos de variables (numéricas, categóricas, binarias, ordinales) aparecen?{.unnumbered}
+
+```{r}
+str(atletasUniversitarios)
+```
+
+Podemos agrupar las variables según el tipo de la siguiente forma: 
+
+- **Variables numéricas**: *Age*, *Height_cm*, *Weight_cm*, *Training_Hours_Per_Week*, *Match_Count_Per_Week*, *Load_Balance_Score*, *ACL_Risk_Score*, *Performance_Score*, *Team_Contribution_Score*.
+- **Variables categóricas**: *Athlete_ID*, *Gender*, *Position*.
+- **Variables binarias**: *Injury_Indicator*.
+- **Variables ordinales**: *Training_Intensity*, *Recovery_Days_Per_Week*, *Rest_Between_Events_Days*, *Fatigue_Score*.
+
+### ¿Cuáles representan información del atleta, del entrenamiento, de la planificación y del rendimiento?{.unnumbered}
+
+Las agrupamos de la siguiente forma: 
+
+- **Información del atleta**: *Athlete_ID*, *Age*, *Gender*, *Height_cm*, *Weight_kg*, *Position*, *Injury_Indicator*.
+- **Información del entrenamiento**: *Training_Intensity*, *Training_Hours_Per_Week*, *Recovery_Days_Per_Week*.
+- **Información de la planificación**: *Match_Count_Per_Week*, *Rest_Between_Events_Days*, *ACL_Risk_Score*. Incluyo en este apartado el *ACL_Risk_Score* ya que dependiendo de su puntuación, intuyo que se realiza la planificación semanal para ese jugador.
+- **Información del rendimiento**: *Performance_Score*, *Team_Contribution_Score*, *Load_Balance_Score*, *Fatigue_Score*.
+
+### ¿Existen filas duplicadas o identificadores repetidos en *Athlete_id*? Si los hay, ¿cuántos y cómo se tratarían?{.unnumbered}
+
+Para comprobar si existen filas duplicadas, vamos a usar la función *unique* y vamos a contar el número de filas únicas (no duplicadas) que contiene nuestro conjunto de datos:
+
+```{r}
+filasUnicas<-nrow(unique(atletasUniversitarios))
+
+cat("El conjunto de datos tiene", filasUnicas, "filas distintas")
+```
+
+Por lo tanto, podemos concluir que **no existen filas duplicadas**. 
+
+A continuación, vamos a verificar si existen identificadores repetidos, ya que aunque no existan filas repetidas, podemos estar almacenando datos diferentes para el mismo atleta a través de su identificación *Athlete_id*, para ello hacemos un tratamiento análogo: 
+
+
+```{r}
+atletas_unicos <- length(unique(atletasUniversitarios$Athlete_ID))
+
+cat("El conjunto de datos contiene", atletas_unicos, "atletas únicos.")
+```
+
+Por lo tanto podemos concluir que no existen ni filas duplicadas ni identificadores repetidos. 
+
+En caso en el que **sí existieran filas duplicadas**, se eliminarían las suficientes para dejar una fila como representación de todas las duplicadas con los mismos datos. 
+
+En caso de que **existieran identificadores repetidos en *Athlete_Id***, habría que tomar alguna decisión como: 
+
+1. Ponerse en contacto con el proveedor de los datos para tratar de evaluar cuál es el problema. 
+2. Si no es posible la opción 1, tratar de evaluar si los datos de ambas filas con el identificador duplicado son iguales o no, si son iguales, se podría eliminar una de las filas. 
+3. Como última posibilidad, se deberían de eliminar ambas filas ya que la calidad de esos datos es nula.
+
+
+
+## Ejercicio. Calidad del dato. 
+### ¿Existen valores fuera del rango esperado?{.unnumbered}
+
+Para ello, vamos a ir evaluando los valores que toma cada variable con el objetivo de visualizar si existe alguna de las variables fuera del rango esperado. Para ello, usamos:
+
+
+```{r}
+# Definimos como factores las variables necesarias: 
+atletasUniversitarios$Gender <- as.factor(atletasUniversitarios$Gender)
+atletasUniversitarios$Position <- as.factor(atletasUniversitarios$Position)
+atletasUniversitarios$Injury_Indicator<- as.factor(atletasUniversitarios$Injury_Indicator)
+
+summary(atletasUniversitarios)
+```
+
+Podemos observar que: 
+
+- **Age**: Está dentro del rango puesto que toma valores entre 18 y 24 años. 
+- **Gender**: Está dentro del rango esperado. 
+- **Height_cm**: Está dentro del rango esperado. 
+- **Weight_kg**: Está dentro del rango esperado. 
+- **Position**: Está dentro del rango esperado. 
+- **Trainining_Intensity**: Está dentro del rango esperado. 
+- **Training_Hours_Per_Week**: Está dentro del rango esperado. 
+- **Recovery_Days_Per_Week**: Está dentro del rango esperado. 
+- **Match_Count_Per_Week**: Está dentro del rango esperado. 
+- **Rest_Between_Evens_Days**: Está dentro del rango esperado. 
+- **Fatigue_Score**: Está dentro del rango esperado. 
+- **Performance_Score**: Está dentro del rango esperado. 
+- **Team_Contribution_Score**: Está dentro del rango esperado. 
+- **Load_Balance_Score**: Está dentro del rango esperado. 
+- **ACL_Risk_Score**: Está dentro del rango esperado. 
+- **Injury_Indicator**: Está dentro del rango esperado.
+
+### ¿Hay incoherencias entre variables?{.unnumbered}
+
+Vamos a comenzar evaluando si hay incoherencias entre el peso y la altura de los atletas. Para ello, vamos a calcular el IMC de los deportistas para quedarnos con aquellos con un IMC por debajo o por encima de los niveles normales. 
+
+
+```{r}
+posiblesAtletasIncoherentes <- atletasUniversitarios %>%
+  filter(
+    Weight_kg / (Height_cm/100)^2 < 15 |   # IMC muy bajo
+    Weight_kg / (Height_cm/100)^2 > 35     # IMC muy alto
+  )
+kable(posiblesAtletasIncoherentes)
+
+```
+
+Observando los posibles Atletas con relación altura/Peso incoherente, cabe destacar que existen algunos deportes de fuerza o de equipo (en alguna posición muy concreta) donde estos valores pueden **no ser incoherentes, simplemente atípicos**, aún así convendría revisar de qué deportes provienen estos datos para no estar pasando por alto posibles datos incoherentes. 
+
+
+Continuamos la búqueda con otra posible incoherencia en nuestros datos. Tener un *ACL_Risk_Score=100* y un *Injury_Indicator=0* o viceversa, *ACL_Risk_Score=0*  y *Injury_Indicator=1*
+
+
+```{r}
+posiblesIncoherenciasACL<- atletasUniversitarios %>%
+  filter(
+    (ACL_Risk_Score == 100 & Injury_Indicator == 0) |
+        Injury_Indicator == 1 & ACL_Risk_Score<10
+  )
+kable(posiblesIncoherenciasACL)
+```
+
+Podemos observar que no existen datos incoherentes relacionados con estas variables.
+
+Podríamos continuar buscando por ejemplo, atletas con un *Training_Hours_Per_Week=0* pero con *Fatigue_Score* alto, pero si observamos el valor mínimo de la primera variable, observamos que como mínimo, los atletas entrenan 5 horas a la semana. 
